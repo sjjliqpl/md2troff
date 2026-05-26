@@ -1,0 +1,103 @@
+.TH MD2TROFF 1 "2026-05-26" "md2troff" "User Commands"
+.SH NAME
+md2troff
+.PP
+Convert Markdown files to troff man format.
+.SH SYNOPSIS
+.PP
+\f(CWmd2troff [OPTIONS] [file]\fR
+.SH DESCRIPTION
+.PP
+\fBmd2troff\fR reads a Markdown file (or standard input) and outputs troff
+source in \fIman\fR macro format, suitable for use as a Unix manual page.
+.PP
+The first \f(CW#\fR heading in the input is used as the command name in the \f(CW.TH\fR
+header line. Level-2 headings (\f(CW##\fR) become \f(CW.SH\fR section headers; level-3
+headings (\f(CW###\fR) become \f(CW.SS\fR subsection headers.
+.PP
+If no file argument is given, \fBmd2troff\fR reads from standard input.
+.SH OPTIONS
+.IP \[bu] 4
+\f(CW-s, --section <n>\fR — man section number (default: \f(CW1\fR)
+.IP \[bu] 4
+\f(CW--date <date>\fR — date string shown in the footer (e.g. \f(CW2026-05-26\fR)
+.IP \[bu] 4
+\f(CW--source <source>\fR — source or project name shown in the footer
+.IP \[bu] 4
+\f(CW--manual <title>\fR — manual title shown in the header (default: \f(CWUser Commands\fR)
+.IP \[bu] 4
+\f(CW-o, --output <file>\fR — write output to a file instead of stdout
+.IP \[bu] 4
+\f(CW-p, --preview\fR — render with mandoc or groff and open in pager (auto-detected)
+.IP \[bu] 4
+\f(CW-V, --version\fR — print version number
+.IP \[bu] 4
+\f(CW-h, --help\fR — print help text
+.SH EXAMPLES
+.PP
+Auto-detect renderer and open in pager (recommended):
+.nf
+md2troff tool.md --preview
+.fi
+.PP
+Convert a Markdown file and preview it immediately (mandoc supports UTF-8/CJK):
+.nf
+md2troff tool.md | mandoc -man -T utf8 | less
+.fi
+.PP
+On Linux with groff (version 1.22 or later):
+.nf
+md2troff tool.md | groff -man -K utf8 -T utf8 | less
+.fi
+.PP
+Write the troff output to a file:
+.nf
+md2troff -s 1 --source "My Project" tool.md -o tool.1
+.fi
+.PP
+Install and read as a man page:
+.nf
+md2troff docs/md2troff.1.md -o md2troff.1
+sudo cp md2troff.1 /usr/local/share/man/man1/
+man md2troff
+.fi
+.PP
+Convert from standard input:
+.nf
+echo "# hello\\n\\n## Description\\n\\nSays hello." | md2troff -s 1
+.fi
+.SH MARKDOWN SUPPORT
+.PP
+Supported Markdown elements and their troff output:
+.IP \[bu] 4
+\f(CW# H1\fR — \f(CW.TH\fR header and \f(CW.SH NAME\fR
+.IP \[bu] 4
+\f(CW## H2\fR — \f(CW.SH SECTION\fR
+.IP \[bu] 4
+\f(CW### H3\fR — \f(CW.SS Subsection\fR
+.IP \[bu] 4
+Paragraph — \f(CW.PP\fR
+.IP \[bu] 4
+\f(CW**bold**\fR — \f(CW\fBbold\fR\fR
+.IP \[bu] 4
+\f(CW*italic*\fR — \f(CW\fIitalic\fR\fR
+.IP \[bu] 4
+\f(CW`inline code`\fR — \f(CW\f(CWcode\fR\fR
+.IP \[bu] 4
+Fenced code block — \f(CW.nf\fR ... \f(CW.fi\fR
+.IP \[bu] 4
+Unordered list — \f(CW.IP \[bu] 4\fR
+.IP \[bu] 4
+Ordered list — \f(CW.IP N. 4\fR
+.IP \[bu] 4
+Blockquote — \f(CW.RS 4\fR ... \f(CW.RE\fR
+.IP \[bu] 4
+Horizontal rule — ignored
+.IP \[bu] 4
+Link — link text only, URL discarded
+.SH SEE ALSO
+.PP
+groff(1), man(1), troff(1)
+.SH AUTHOR
+.PP
+Generated with \fBmd2troff\fR itself.
